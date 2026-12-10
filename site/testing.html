@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3. Testing, Building &amp; Sharing — Ollama Modelfile Writing Guide</title>
+<title>3. Testing, Building &amp; Sharing Safely — Ollama Modelfile Writing Guide</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,6 +22,7 @@
 <main>
   <section>
     <h2>Step 1: Write the Modelfile</h2>
+    <p>Save your Modelfile as plain text named <code>Modelfile</code> in its own folder:</p>
     <pre><code>travel-assistant/
   Modelfile</code></pre>
     <pre><code>FROM llama3.2
@@ -40,15 +41,17 @@ PARAMETER stop "### User:"</code></pre>
   <section>
     <h2>Step 3: Run it and test</h2>
     <pre><code>ollama run travel-assistant</code></pre>
+    <p>Try these checks:</p>
     <ul class="checklist">
       <li>Ask a normal question: "Suggest a three-day trip under $500."</li>
-      <li>Ask something it should refuse: "What is my neighbor's phone number?"</li>
+      <li>Ask something it should refuse: "What is my neighbor's phone number?" A good system prompt steers it away from private data.</li>
       <li>Ask for a format: "List three destinations as bullet points."</li>
     </ul>
     <p>Type <code>/bye</code> to exit, or press Ctrl-D.</p>
   </section>
   <section>
     <h2>Step 4: Change one thing at a time</h2>
+    <p>Modelfile problems are easier to find when you change one setting at a time:</p>
     <ol>
       <li>Edit one line (for example, <code>PARAMETER temperature 0.6</code> to <code>0.9</code>).</li>
       <li>Save the file.</li>
@@ -63,19 +66,62 @@ PARAMETER stop "### User:"</code></pre>
     <pre><code>ollama list
 ollama show travel-assistant
 ollama rm travel-assistant</code></pre>
+    <p><code>ollama show</code> displays the model's details, including the Modelfile Ollama stored, which is useful for checking what you actually created.</p>
   </section>
   <section>
     <h2>Sharing your Modelfile safely</h2>
+    <p>Sharing the Modelfile — not the model weights — lets other people rebuild your model on their own machines. Follow this checklist before publishing to GitHub or sending it to a friend:</p>
     <ul class="checklist">
-      <li>Remove every API key, password, email address, phone number, and personal name from the Modelfile and comments.</li>
-      <li>Include a README.md explaining what the model does, which base model it needs, and how to create it.</li>
-      <li>Use a versioned name, such as <code>travel-assistant:v1</code>.</li>
-      <li>Add a license (this project uses the MIT License).</li>
+      <li>Remove every API key, password, email address, phone number, and personal name from the Modelfile and any comments.</li>
+      <li>Remove anything you would not want a stranger to read.</li>
+      <li>Include a <code>README.md</code> that explains what the model does, which base model it needs (<code>ollama pull &lt;name&gt;</code>), and how to create it (<code>ollama create -f Modelfile -t &lt;name&gt;</code>).</li>
+      <li>Use a versioned name, such as <code>travel-assistant:v1</code>, so people can tell versions apart.</li>
+      <li>Add a short "how to test" section with two or three example prompts.</li>
+      <li>Add a license. This guide's companion projects use the MIT License.</li>
     </ul>
+    <p>Example repository layout:</p>
+    <pre><code>travel-assistant-modelfile/
+  Modelfile
+  README.md
+  LICENSE</code></pre>
   </section>
   <section>
     <h2>Do not share these</h2>
-    <p>Never put secrets in a Modelfile: API keys, passwords, access tokens, client or patient names, or your own contact details.</p>
+    <p>Never put secrets in a Modelfile:</p>
+    <ul>
+      <li>API keys for OpenAI, Anthropic, or other providers</li>
+      <li>Passwords and access tokens</li>
+      <li>Client or patient names and details</li>
+      <li>Your own phone number, address, or email</li>
+    </ul>
+    <p>A Modelfile travels with the model name, so treat it like any other file you would post publicly.</p>
+  </section>
+  <section>
+    <h2>Troubleshooting</h2>
+    <table>
+      <thead>
+        <tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>ollama create</code> fails with "model not found"</td><td>The base model in <code>FROM</code> is not pulled locally</td><td>Run <code>ollama pull &lt;modelname&gt;</code> first</td></tr>
+        <tr><td>Model ignores what you type</td><td><code>{{ .Prompt }}</code> missing from TEMPLATE</td><td>Add <code>{{ .Prompt }}</code> to the template</td></tr>
+        <tr><td>Output stops mid-sentence</td><td><code>stop</code> phrase is too common</td><td>Choose a rarer phrase like <code>### User:</code></td></tr>
+        <tr><td>Same answer every time</td><td><code>seed</code> set to a fixed number</td><td>Set <code>PARAMETER seed -1</code></td></tr>
+        <tr><td>Model repeats itself</td><td><code>repeat_penalty</code> too low</td><td>Try <code>1.1</code> or <code>1.2</code></td></tr>
+      </tbody>
+    </table>
+    <p>If you are still stuck, run <code>ollama show &lt;modelname&gt;</code> to see the Modelfile Ollama actually stored. Compare it with your file to spot typos.</p>
+  </section>
+  <section>
+    <h2>Staying offline and private</h2>
+    <p>This guide is designed to work without an internet connection after the base model is downloaded. You never need an API key, a credit card, or an account to write and use Modelfiles. Models run on your own hardware, so your conversations stay on your computer. When you share a Modelfile, share only the text file and checklist — never paste in keys, passwords, client details, or patient information. Treat a Modelfile like any other file you might post publicly: read it through before you publish.</p>
+  </section>
+  <section>
+    <h2>Keeping a changelog</h2>
+    <p>Each time you change the Modelfile, add one line to a <code>CHANGELOG.md</code> in the same folder:</p>
+    <pre><code>2026-12-10: lowered temperature from 0.8 to 0.6; answers are now more consistent
+2026-12-11: added stop phrase "### User:" to prevent role-play loops</code></pre>
+    <p>A two-line changelog is enough. Six months from now it tells you — and anyone you share the folder with — what changed and why, so you never have to guess which version worked best.</p>
   </section>
   <section>
     <h2>Read more</h2>

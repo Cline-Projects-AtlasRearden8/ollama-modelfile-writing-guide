@@ -56,7 +56,7 @@ Without `{{ .Prompt }}` (or MESSAGE lines, covered below), your typed message ne
 
 ## PARAMETER: dials that change how the model behaves
 
-`PARAMETER` lines tune generation. Each takes a name and a value. Common ones:
+`PARAMETER` lines tune generation. Each takes a name and a value. These settings are saved in your Modelfile and applied locally on your machine — everything works offline once the base model is downloaded, with no API key needed. Common ones:
 
 | Parameter | What it does | Beginner setting |
 |-----------|--------------|------------------|

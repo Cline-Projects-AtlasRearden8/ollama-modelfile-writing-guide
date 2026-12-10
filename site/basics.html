@@ -29,7 +29,7 @@
     <h2>The first line: FROM</h2>
     <p>Every Modelfile begins with a <code>FROM</code> line. It names the base model already installed in Ollama:</p>
     <pre><code>FROM llama3.2</code></pre>
-    <p>Ollama looks for that model in your local library. If you have not downloaded it yet, <code>ollama create</code> will fail. Fix it by running <code>ollama pull llama3.2</code> first, then try again.</p>
+    <p>Ollama looks for that model in your local library. If you have not downloaded it yet, <code>ollama create</code> will fail. Fix it by running <code>ollama pull llama3.2</code> first, then try again. You can base your model on any model you have pulled: <code>llama3.1:8b</code>, <code>phi4</code>, <code>qwen2.5:7b</code>, and so on.</p>
   </section>
   <section>
     <h2>A complete example, line by line</h2>
@@ -46,11 +46,11 @@ PARAMETER temperature 0.7
 PARAMETER num_ctx 4096
 PARAMETER stop "### User:"</code></pre>
     <ul>
-      <li><strong>Line 1 (`# ...`)</strong>: A comment. Anything after <code>#</code> is ignored by Ollama.</li>
-      <li><strong>Line 3 (`FROM llama3.2`)</strong>: The base model. Every Modelfile needs one.</li>
-      <li><strong>Lines 5–6 (`SYSTEM ...`)</strong>: The system prompt — the standing instruction that shapes the model's personality and rules. Triple quotes (<code>"""</code>) let the prompt span several lines.</li>
-      <li><strong>Lines 8–10 (`TEMPLATE ...`)</strong>: Tells Ollama how to assemble your message and the system prompt. <code>{{ .System }}</code> inserts the system prompt; <code>{{ .Prompt }}</code> inserts what you typed. Without <code>{{ .Prompt }}</code>, your messages never reach the model.</li>
-      <li><strong>Lines 12–14 (`PARAMETER ...`)</strong>: Dial settings. <code>temperature 0.7</code> controls creativity; <code>num_ctx 4096</code> sets how much text the model can keep in mind; <code>stop "### User:"</code> stops generation at that text.</li>
+      <li><strong>Line 1 (<code># ...</code>)</strong>: A comment. Anything after <code>#</code> is ignored by Ollama. Use comments to note what the model is for and who it is for.</li>
+      <li><strong>Line 3 (<code>FROM llama3.2</code>)</strong>: The base model. Every Modelfile needs one.</li>
+      <li><strong>Lines 5–6 (<code>SYSTEM ...</code>)</strong>: The system prompt. This is the standing instruction that shapes the model's personality and rules for every conversation. The triple quotes (<code>"""</code>) let the prompt span several lines.</li>
+      <li><strong>Lines 8–10 (<code>TEMPLATE ...</code>)</strong>: The template tells Ollama how to assemble your message and the system prompt before sending them to the model. <code>{{ .System }}</code> inserts the system prompt. <code>{{ .Prompt }}</code> inserts what you typed. Without <code>{{ .Prompt }}</code>, your messages would never reach the model.</li>
+      <li><strong>Lines 12–14 (<code>PARAMETER ...</code>)</strong>: Dial settings. <code>temperature 0.7</code> controls creativity. <code>num_ctx 4096</code> sets how much text the model can keep in mind at once. <code>stop "### User:"</code> tells the model to stop generating when it sees that text, which stops it from role-playing both sides of a conversation.</li>
     </ul>
   </section>
   <section>
@@ -58,23 +58,58 @@ PARAMETER stop "### User:"</code></pre>
     <pre><code>my-assistant/
   Modelfile
   README.md</code></pre>
-    <p>Save it as a plain text file named exactly <code>Modelfile</code> (capital M, no extension).</p>
+    <p>Save it as a plain text file named exactly <code>Modelfile</code> (capital M, no extension) in a folder for that project. <code>Modelfile</code> is the convention Ollama expects. You can experiment with other names, but then you must point to them explicitly with <code>-f</code>.</p>
   </section>
   <section>
     <h2>How Ollama turns it into a model</h2>
     <pre><code>ollama create -f Modelfile -t my-assistant
 ollama run my-assistant</code></pre>
-    <p><code>-f Modelfile</code> points Ollama at your recipe card. <code>-t my-assistant</code> gives the new model a short name. On success, Ollama prints <code>successfully created</code>.</p>
+    <p><code>-f Modelfile</code> points Ollama at your recipe card. <code>-t my-assistant</code> gives the new model a short name. On success, Ollama prints <code>successfully created</code>. Then run it with <code>ollama run my-assistant</code>.</p>
   </section>
   <section>
     <h2>Quick checklist before you create</h2>
     <ul class="checklist">
       <li>The first non-comment line is <code>FROM &lt;modelname&gt;</code>.</li>
       <li>The base model is installed locally (<code>ollama list</code> shows it).</li>
-      <li><code>{{ .Prompt }}</code> appears in your TEMPLATE, or you use MESSAGE lines instead.</li>
+      <li><code>{{ .Prompt }}</code> appears in your TEMPLATE, or you use MESSAGE lines instead (covered in part 2).</li>
       <li>Triple quotes <code>"""</code> are opened and closed in pairs.</li>
       <li>The file is plain text, not a Word document or rich text.</li>
     </ul>
+  </section>
+  <section>
+    <h2>Choosing a base model</h2>
+    <p>The <code>FROM</code> line is the most important decision in your Modelfile. The base model provides the raw abilities; your Modelfile shapes its manners. For beginners, good starting points include:</p>
+    <ul>
+      <li><code>llama3.2</code> — small, fast, runs well on ordinary laptops. Good for simple assistants.</li>
+      <li><code>llama3.1:8b</code> — stronger reasoning and instruction following. A good choice if your computer has spare memory.</li>
+      <li><code>phi4</code> — compact but capable, a good choice for older hardware.</li>
+    </ul>
+    <p>Run <code>ollama list</code> to see what is installed, and <code>ollama pull &lt;name&gt;</code> to add a new one. The download happens once; after that everything runs offline.</p>
+  </section>
+  <section>
+    <h2>Naming and organizing your projects</h2>
+    <p>Give each project its own folder:</p>
+    <pre><code>projects/
+  travel-assistant/
+    Modelfile
+    README.md
+  book-blurb-assistant/
+    Modelfile
+    README.md</code></pre>
+    <p>Name the model something descriptive with <code>-t</code>, such as <code>travel-assistant</code> or <code>book-blurb:v1</code>. Versioned names (<code>:v1</code>, <code>:v2</code>) make it obvious which version is which when you run <code>ollama list</code> months later. Avoid spaces and special characters in model names; lowercase letters, numbers, hyphens, colons, and slashes work best.</p>
+    <p>Keep the Modelfile and a short README together in the folder. Six months from now, that README — "Base model: llama3.2. Create with: <code>ollama create -f Modelfile -t travel-assistant</code>" — is what reminds you how the model was built.</p>
+  </section>
+  <section>
+    <h2>Reading a Modelfile you found on GitHub</h2>
+    <p>When you copy a Modelfile from GitHub, read it top to bottom before you run <code>ollama create</code>:</p>
+    <ol>
+      <li>Check the <code>FROM</code> line. Do you have that base model? Run <code>ollama pull &lt;name&gt;</code> if not.</li>
+      <li>Check the <code>SYSTEM</code> block. Does it say what you want the model to do? Rewrite it in your own words if needed.</li>
+      <li>Check the <code>PARAMETER stop</code> lines. Make sure they are not cutting off sentences you need.</li>
+      <li>Look for secrets in comments. Remove any API keys, emails, or names before you use or share the file.</li>
+      <li>Create it with a test name first: <code>ollama create -f Modelfile -t test-copy</code>. Try it, then decide whether to keep it.</li>
+    </ol>
+    <p>If a Modelfile has no <code>TEMPLATE</code> and no <code>SYSTEM</code>, it is just a renamed base model — safe to use, but not customized.</p>
   </section>
   <section>
     <h2>Read more</h2>

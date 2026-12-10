@@ -105,3 +105,26 @@ test('no stubs, TODOs, or placeholder content in docs, README, or site', () => {
 test('Asdale Dynamics, LLC appears in site footer credit', () => {
   assert.ok(read('site/index.html').includes('Asdale Dynamics, LLC'));
 });
+
+test('site pages link to their Markdown sources', () => {
+  const pairs = [
+    ['site/basics.html', '../docs/01-modelfile-basics.md'],
+    ['site/parameters.html', '../docs/02-parameters-system-prompts-templates.md'],
+    ['site/testing.html', '../docs/03-testing-building-sharing.md'],
+  ];
+  for (const [page, expectedHref] of pairs) {
+    const pageHtml = read(page);
+    assert.ok(pageHtml.includes(`href="${expectedHref}"`), `${page} links to ${expectedHref}`);
+    const targetPath = path.join(root, path.dirname(page), expectedHref);
+    assert.ok(fs.existsSync(targetPath), `${expectedHref} resolves to ${targetPath}`);
+  }
+});
+
+test('guide is offline-first and API-key-free', () => {
+  const readme = read('README.md');
+  assert.ok(/offline/i.test(readme), 'README describes the guide as offline-first');
+  assert.ok(/No API keys/i.test(readme), 'README states no API keys are required');
+  for (const doc of docs) {
+    assert.ok(/offline/i.test(read(doc)), `${doc} mentions offline operation`);
+  }
+});
