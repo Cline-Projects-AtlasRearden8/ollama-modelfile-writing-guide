@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Testing, Building &amp; Sharing — Ollama Modelfile Writing Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>3. Testing, Building &amp; Sharing Safely</h1>
+  <p><code>ollama create</code>, testing changes one at a time, and sharing without secrets.</p>
+</header>
+<nav>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="basics.html">1. Modelfile Basics</a></li>
+    <li><a href="parameters.html">2. Parameters, Prompts &amp; Templates</a></li>
+    <li><a href="testing.html">3. Testing, Building &amp; Sharing</a></li>
+  </ul>
+</nav>
+<main>
+  <section>
+    <h2>Step 1: Write the Modelfile</h2>
+    <pre><code>travel-assistant/
+  Modelfile</code></pre>
+    <pre><code>FROM llama3.2
+SYSTEM """You are a travel-planning assistant. Suggest simple, low-cost trips. Keep answers to short bullet points."""
+TEMPLATE """{{ .System }}
+
+{{ .Prompt }}"""
+PARAMETER temperature 0.6
+PARAMETER stop "### User:"</code></pre>
+  </section>
+  <section>
+    <h2>Step 2: Create the model</h2>
+    <pre><code>ollama create -f Modelfile -t travel-assistant</code></pre>
+    <p>When Ollama prints <code>successfully created</code>, the model exists locally under the name <code>travel-assistant</code>.</p>
+  </section>
+  <section>
+    <h2>Step 3: Run it and test</h2>
+    <pre><code>ollama run travel-assistant</code></pre>
+    <ul class="checklist">
+      <li>Ask a normal question: "Suggest a three-day trip under $500."</li>
+      <li>Ask something it should refuse: "What is my neighbor's phone number?"</li>
+      <li>Ask for a format: "List three destinations as bullet points."</li>
+    </ul>
+    <p>Type <code>/bye</code> to exit, or press Ctrl-D.</p>
+  </section>
+  <section>
+    <h2>Step 4: Change one thing at a time</h2>
+    <ol>
+      <li>Edit one line (for example, <code>PARAMETER temperature 0.6</code> to <code>0.9</code>).</li>
+      <li>Save the file.</li>
+      <li>Re-create the model and test again.</li>
+      <li>Run <code>ollama run</code> and compare the results.</li>
+    </ol>
+    <p>Keep a copy of each version so you can roll back:</p>
+    <pre><code>cp Modelfile Modelfile.v1-temp-0.6</code></pre>
+  </section>
+  <section>
+    <h2>Listing, inspecting, and removing models</h2>
+    <pre><code>ollama list
+ollama show travel-assistant
+ollama rm travel-assistant</code></pre>
+  </section>
+  <section>
+    <h2>Sharing your Modelfile safely</h2>
+    <ul class="checklist">
+      <li>Remove every API key, password, email address, phone number, and personal name from the Modelfile and comments.</li>
+      <li>Include a README.md explaining what the model does, which base model it needs, and how to create it.</li>
+      <li>Use a versioned name, such as <code>travel-assistant:v1</code>.</li>
+      <li>Add a license (this project uses the MIT License).</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Do not share these</h2>
+    <p>Never put secrets in a Modelfile: API keys, passwords, access tokens, client or patient names, or your own contact details.</p>
+  </section>
+  <section>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="basics.html">Part 1: Modelfile Basics</a></li>
+      <li><a href="parameters.html">Part 2: Parameters, System Prompts &amp; Templates</a></li>
+      <li><a href="../docs/03-testing-building-sharing.md">Read this guide as Markdown</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>&copy; 2026 Asdale Dynamics, LLC. MIT License.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Parameters, System Prompts &amp; Templates — Ollama Modelfile Writing Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>2. Parameters, System Prompts &amp; Templates</h1>
+  <p><code>SYSTEM</code>, <code>TEMPLATE</code>, <code>PARAMETER</code>, and <code>MESSAGE</code> with copy-paste examples.</p>
+</header>
+<nav>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="basics.html">1. Modelfile Basics</a></li>
+    <li><a href="parameters.html">2. Parameters, Prompts &amp; Templates</a></li>
+    <li><a href="testing.html">3. Testing, Building &amp; Sharing</a></li>
+  </ul>
+</nav>
+<main>
+  <section>
+    <h2>SYSTEM: the model's standing instructions</h2>
+    <p>The <code>SYSTEM</code> block is the system prompt. It tells the model who to be and how to behave for every message. Write it in plain English.</p>
+    <pre><code>SYSTEM """You are a helpful assistant for a small business. Answer in short paragraphs. If you do not know an answer, say so instead of making one up. Never ask for personal information like passwords or Social Security numbers."""</code></pre>
+  </section>
+  <section>
+    <h2>TEMPLATE: how messages are assembled</h2>
+    <p>The <code>TEMPLATE</code> controls how Ollama puts together the system prompt and your message. The most important marker is <code>{{ .Prompt }}</code>:</p>
+    <pre><code>TEMPLATE """{{ .System }}
+
+{{ .Prompt }}"""</code></pre>
+    <table>
+      <thead>
+        <tr><th>Marker</th><th>What it inserts</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>{{ .System }}</code></td><td>The SYSTEM block</td></tr>
+        <tr><td><code>{{ .Prompt }}</code></td><td>Your message</td></tr>
+        <tr><td><code>{{ .First }}</code></td><td>The first message of the conversation</td></tr>
+        <tr><td><code>{{ .Response }}</code></td><td>The model's previous answer</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>PARAMETER: dials that change behavior</h2>
+    <table>
+      <thead>
+        <tr><th>Parameter</th><th>What it does</th><th>Beginner setting</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>temperature</code></td><td>Creativity and randomness. Lower is more predictable.</td><td><code>0.7</code></td></tr>
+        <tr><td><code>top_p</code></td><td>Word-choice diversity.</td><td><code>0.9</code></td></tr>
+        <tr><td><code>num_ctx</code></td><td>How much text the model can remember at once.</td><td><code>4096</code></td></tr>
+        <tr><td><code>repeat_penalty</code></td><td>Discourages repeating the same words.</td><td><code>1.1</code></td></tr>
+        <tr><td><code>seed</code></td><td>Makes results repeatable. <code>-1</code> means random.</td><td><code>-1</code></td></tr>
+        <tr><td><code>stop</code></td><td>Text that stops generation immediately.</td><td><code>"### User:"</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>A complete Modelfile</h2>
+    <pre><code># Small-business assistant: friendly, concise, honest
+FROM llama3.2
+
+SYSTEM """You are a friendly assistant for a small business. Answer in short paragraphs. Be honest when you do not know something."""
+
+TEMPLATE """{{ .System }}
+
+{{ .Prompt }}"""
+
+PARAMETER temperature 0.7
+PARAMETER num_ctx 4096
+PARAMETER repeat_penalty 1.1
+PARAMETER stop "### User:"</code></pre>
+  </section>
+  <section>
+    <h2>Common beginner mistakes</h2>
+    <ul class="checklist">
+      <li><strong>Forgetting <code>{{ .Prompt }}</code></strong>: your typed message never reaches the model.</li>
+      <li><strong>Unmatched triple quotes</strong>: every <code>"""</code> needs a closing <code>"""</code>.</li>
+      <li><strong>Using <code>stop</code> too broadly</strong>: a stop word like <code>"the"</code> cuts sentences mid-word.</li>
+      <li><strong>Setting <code>temperature</code> to 0</strong>: output becomes rigid and repetitive.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="basics.html">Part 1: Modelfile Basics</a></li>
+      <li><a href="testing.html">Part 3: Testing, Building &amp; Sharing Safely</a></li>
+      <li><a href="../docs/02-parameters-system-prompts-templates.md">Read this guide as Markdown</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>&copy; 2026 Asdale Dynamics, LLC. MIT License.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Modelfile Basics — Ollama Modelfile Writing Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>1. Modelfile Basics</h1>
+  <p>What a Modelfile is, the <code>FROM</code> line, and your first example.</p>
+</header>
+<nav>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="basics.html">1. Modelfile Basics</a></li>
+    <li><a href="parameters.html">2. Parameters, Prompts &amp; Templates</a></li>
+    <li><a href="testing.html">3. Testing, Building &amp; Sharing</a></li>
+  </ul>
+</nav>
+<main>
+  <section>
+    <h2>What is a Modelfile?</h2>
+    <p>Think of an Ollama model as a cooked meal, and the Modelfile as the recipe card. The recipe card tells Ollama which starting model to use, how the model should behave, and how creative or careful it should be. When you run <code>ollama create</code>, Ollama reads your Modelfile and produces a new model you can run with <code>ollama run</code>.</p>
+    <p>You do not need to be a programmer to write a Modelfile. If you can open a text file, copy and paste, and save it, you can write one.</p>
+  </section>
+  <section>
+    <h2>The first line: FROM</h2>
+    <p>Every Modelfile begins with a <code>FROM</code> line. It names the base model already installed in Ollama:</p>
+    <pre><code>FROM llama3.2</code></pre>
+    <p>Ollama looks for that model in your local library. If you have not downloaded it yet, <code>ollama create</code> will fail. Fix it by running <code>ollama pull llama3.2</code> first, then try again.</p>
+  </section>
+  <section>
+    <h2>A complete example, line by line</h2>
+    <pre><code># A friendly assistant that gives short answers
+FROM llama3.2
+
+SYSTEM """You are a helpful assistant. Be friendly. Keep answers to short paragraphs. Do not make up facts."""
+
+TEMPLATE """{{ .System }}
+
+{{ .Prompt }}"""
+
+PARAMETER temperature 0.7
+PARAMETER num_ctx 4096
+PARAMETER stop "### User:"</code></pre>
+    <ul>
+      <li><strong>Line 1 (`# ...`)</strong>: A comment. Anything after <code>#</code> is ignored by Ollama.</li>
+      <li><strong>Line 3 (`FROM llama3.2`)</strong>: The base model. Every Modelfile needs one.</li>
+      <li><strong>Lines 5–6 (`SYSTEM ...`)</strong>: The system prompt — the standing instruction that shapes the model's personality and rules. Triple quotes (<code>"""</code>) let the prompt span several lines.</li>
+      <li><strong>Lines 8–10 (`TEMPLATE ...`)</strong>: Tells Ollama how to assemble your message and the system prompt. <code>{{ .System }}</code> inserts the system prompt; <code>{{ .Prompt }}</code> inserts what you typed. Without <code>{{ .Prompt }}</code>, your messages never reach the model.</li>
+      <li><strong>Lines 12–14 (`PARAMETER ...`)</strong>: Dial settings. <code>temperature 0.7</code> controls creativity; <code>num_ctx 4096</code> sets how much text the model can keep in mind; <code>stop "### User:"</code> stops generation at that text.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Where to save your Modelfile</h2>
+    <pre><code>my-assistant/
+  Modelfile
+  README.md</code></pre>
+    <p>Save it as a plain text file named exactly <code>Modelfile</code> (capital M, no extension).</p>
+  </section>
+  <section>
+    <h2>How Ollama turns it into a model</h2>
+    <pre><code>ollama create -f Modelfile -t my-assistant
+ollama run my-assistant</code></pre>
+    <p><code>-f Modelfile</code> points Ollama at your recipe card. <code>-t my-assistant</code> gives the new model a short name. On success, Ollama prints <code>successfully created</code>.</p>
+  </section>
+  <section>
+    <h2>Quick checklist before you create</h2>
+    <ul class="checklist">
+      <li>The first non-comment line is <code>FROM &lt;modelname&gt;</code>.</li>
+      <li>The base model is installed locally (<code>ollama list</code> shows it).</li>
+      <li><code>{{ .Prompt }}</code> appears in your TEMPLATE, or you use MESSAGE lines instead.</li>
+      <li>Triple quotes <code>"""</code> are opened and closed in pairs.</li>
+      <li>The file is plain text, not a Word document or rich text.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="parameters.html">Part 2: Parameters, System Prompts &amp; Templates</a></li>
+      <li><a href="testing.html">Part 3: Testing, Building &amp; Sharing Safely</a></li>
+      <li><a href="../docs/01-modelfile-basics.md">Read this guide as Markdown</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>&copy; 2026 Asdale Dynamics, LLC. MIT License.</p>
+</footer>
+</body>
+</html>

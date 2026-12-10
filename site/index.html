@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ollama Modelfile Writing Guide — Asdale Dynamics, LLC</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Ollama Modelfile Writing Guide</h1>
+  <p>A beginner-friendly, offline-first manual for writing Ollama Modelfiles. Published by <strong>Asdale Dynamics, LLC</strong>.</p>
+</header>
+<nav>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="basics.html">1. Modelfile Basics</a></li>
+    <li><a href="parameters.html">2. Parameters, Prompts &amp; Templates</a></li>
+    <li><a href="testing.html">3. Testing, Building &amp; Sharing</a></li>
+  </ul>
+</nav>
+<main>
+  <section>
+    <h2>What is a Modelfile?</h2>
+    <p>Think of an Ollama model as a cooked meal, and the Modelfile as the recipe card. The recipe card tells Ollama which starting model to use (<code>FROM</code>), how the model should behave (<code>SYSTEM</code> or <code>TEMPLATE</code>), and how creative or careful to be (<code>PARAMETER</code> settings such as temperature). When you run <code>ollama create</code>, Ollama reads your Modelfile and produces a new model you can run with <code>ollama run</code>.</p>
+    <p>You do not need to be a programmer. If you can open a text file, copy and paste, and save it, you can write a Modelfile.</p>
+  </section>
+  <section>
+    <h2>Your first Modelfile</h2>
+    <pre><code># A friendly assistant that gives short answers
+FROM llama3.2
+
+SYSTEM """You are a helpful assistant. Be friendly. Keep answers to short paragraphs."""
+
+TEMPLATE """{{ .System }}
+
+{{ .Prompt }}"""
+
+PARAMETER temperature 0.7
+PARAMETER num_ctx 4096
+PARAMETER stop "### User:"</code></pre>
+  </section>
+  <section>
+    <h2>Usage</h2>
+    <pre><code># Read the beginner guides (Markdown)
+cat docs/01-modelfile-basics.md
+cat docs/02-parameters-system-prompts-templates.md
+cat docs/03-testing-building-sharing.md
+
+# Open this HTML site locally
+xdg-open site/index.html
+
+# Or serve it locally and visit http://localhost:8000
+python3 -m http.server --directory site 8000
+
+# Run the automated offline checks
+node --test test/
+
+# Create a model (requires Ollama installed)
+ollama pull llama3.2
+ollama create -f Modelfile -t my-assistant
+ollama run my-assistant</code></pre>
+  </section>
+  <section>
+    <h2>Read the full guides</h2>
+    <ul class="checklist">
+      <li><a href="basics.html">Part 1: Modelfile Basics</a> — what a Modelfile is, the <code>FROM</code> line, and your first example. Also available as <a href="../docs/01-modelfile-basics.md">Markdown</a>.</li>
+      <li><a href="parameters.html">Part 2: Parameters, System Prompts &amp; Templates</a> — <code>SYSTEM</code>, <code>TEMPLATE</code>, <code>PARAMETER</code>, and <code>MESSAGE</code>. Also available as <a href="../docs/02-parameters-system-prompts-templates.md">Markdown</a>.</li>
+      <li><a href="testing.html">Part 3: Testing, Building &amp; Sharing Safely</a> — <code>ollama create</code>, testing changes, and sharing without secrets. Also available as <a href="../docs/03-testing-building-sharing.md">Markdown</a>.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>About</h2>
+    <p>Written and published by <strong>Asdale Dynamics, LLC</strong> — beginner-friendly AI education, books, and guides. Plain English, step by step, never condescending.</p>
+    <p><a href="../LICENSE">MIT License</a>. Copyright (c) 2026 Asdale Dynamics, LLC.</p>
+  </section>
+</main>
+<footer>
+  <p>&copy; 2026 Asdale Dynamics, LLC. MIT License.</p>
+</footer>
+</body>
+</html>
